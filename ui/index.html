@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Vayu-28M | Edge AI Small Language Model</title>
+  <style>
+    :root {
+      --bg-light: #f6f7f9;
+      --bg-dark: #0b0f14;
+      --surface-light: #ffffff;
+      --surface-dark: #121821;
+      --surface-2-light: #edf1f5;
+      --surface-2-dark: #19222e;
+      --border-light: #d7dfe8;
+      --border-dark: #253243;
+      --text-light: #10161d;
+      --text-dark: #edf2f7;
+      --muted-light: #526173;
+      --muted-dark: #94a3b8;
+      --brand-light: #0f766e;
+      --brand-dark: #2dd4bf;
+      --brand-ink-light: #ffffff;
+      --brand-ink-dark: #042f2e;
+      --accent-2-light: #0369a1;
+      --accent-2-dark: #38bdf8;
+      --thumb-light: #7c8b9e;
+      --thumb-dark: #58697e;
+      --track-light: #e5eaf0;
+      --track-dark: #151d27;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-2: var(--surface-2-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --brand: var(--brand-light);
+      --brand-ink: var(--brand-ink-light);
+      --accent-2: var(--accent-2-light);
+      --scrollbar-thumb: var(--thumb-light);
+      --scrollbar-track: var(--track-light);
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-2: var(--surface-2-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --brand: var(--brand-dark);
+        --brand-ink: var(--brand-ink-dark);
+        --accent-2: var(--accent-2-dark);
+        --scrollbar-thumb: var(--thumb-dark);
+        --scrollbar-track: var(--track-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-ink: light-dark(var(--brand-ink-light), var(--brand-ink-dark));
+        --accent-2: light-dark(var(--accent-2-light), var(--accent-2-dark));
+        --scrollbar-thumb: light-dark(var(--thumb-light), var(--thumb-dark));
+        --scrollbar-track: light-dark(var(--track-light), var(--track-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      line-height: 1.5;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    :where(a, button, input, textarea, select):focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .scroller {
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      scrollbar-width: thin;
+    }
+    @supports not (scrollbar-color: auto) {
+      .scroller { scrollbar-width: auto; }
+      .scroller::-webkit-scrollbar { width: 8px; height: 8px; }
+      .scroller::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+      .scroller::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: var(--brand-ink);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .pill-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      min-height: 30px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.75rem;
+      min-height: 34px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      height: calc(100dvh - 63px);
+      overflow: hidden;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+      }
+    }
+
+    main {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      min-height: 0;
+      background: var(--bg);
+    }
+
+    .messages {
+      overflow-y: auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .empty-state {
+      margin: auto 0;
+      padding: 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1.1rem;
+    }
+
+    .empty-state p {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .prompt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .prompt-chip {
+      text-align: left;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      min-height: 44px;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+
+    .prompt-chip:hover {
+      border-color: var(--brand);
+    }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      max-width: 88%;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+    }
+
+    .msg-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .msg.user .msg-meta {
+      justify-content: flex-end;
+    }
+
+    .msg-bubble {
+      padding: 0.75rem 1rem;
+      border-radius: 14px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.93rem;
+    }
+
+    .msg.user .msg-bubble {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.assistant .msg-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .composer-wrap {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 0.85rem 1.25rem;
+    }
+
+    .composer-form {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-end;
+    }
+
+    .composer-input {
+      flex: 1;
+      width: 100%;
+      height: auto;
+      field-sizing: content;
+      min-block-size: 2.5lh;
+      max-block-size: 8lh;
+      resize: vertical;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0.6rem 0.85rem;
+      font: inherit;
+      font-size: 0.93rem;
+    }
+
+    .send-btn {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border: 0;
+      border-radius: 10px;
+      padding: 0.65rem 1.1rem;
+      min-height: 42px;
+      min-width: 82px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .send-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    aside {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+    }
+
+    .panel h2 {
+      margin: 0 0 0.6rem;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .stat-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .control-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 24px;
+    }
+
+    @supports not (accent-color: auto) {
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 6px;
+        border-radius: 3px;
+        background: var(--border);
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        height: 16px;
+        width: 16px;
+        border-radius: 50%;
+        background: var(--brand);
+        margin-top: -5px;
+      }
+    }
+
+    .token-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.28rem;
+      margin-top: 0.5rem;
+    }
+
+    .tok-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .tok-id {
+      color: var(--muted);
+      margin-left: 0.25rem;
+      font-size: 0.66rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">V</div>
+      <div>
+        <h1>Vayu-28M · Edge AI Foundational SLM</h1>
+        <p class="subtitle">27.8M Params · Llama-style (GQA + RoPE + SwiGLU) · Apple MLX</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="pill-group" role="group" aria-label="Model precision mode">
+        <button type="button" class="pill-btn" id="btn-bf16" aria-pressed="true">BF16 (~56 MB)</button>
+        <button type="button" class="pill-btn" id="btn-int4" aria-pressed="false">INT4 Edge (~15 MB)</button>
+      </div>
+      <button type="button" class="btn-secondary" id="clear-btn">New Chat</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <main>
+      <div id="messages" class="messages scroller" aria-label="Conversation transcript">
+        <section class="empty-state" id="empty-state">
+          <h2>Local Offline Edge Inference</h2>
+          <p>Running 100% locally on Apple Silicon unified memory with zero external API calls. Try a prompt below or ask anything.</p>
+          <div class="prompt-grid">
+            <button type="button" class="prompt-chip" data-prompt="Who are you?">Who are you?</button>
+            <button type="button" class="prompt-chip" data-prompt="Why are small language models useful for edge AI?">Why are SLMs useful for Edge AI?</button>
+            <button type="button" class="prompt-chip" data-prompt="Explain how neural networks learn in simple terms.">How do neural networks learn?</button>
+            <button type="button" class="prompt-chip" data-prompt="Write a short story about a tiny robot in a lab.">Short story: tiny robot in a lab</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="composer-wrap">
+        <form id="chat-form" class="composer-form">
+          <label for="chat-input" class="visually-hidden">Message Vayu</label>
+          <textarea
+            id="chat-input"
+            class="composer-input scroller"
+            placeholder="Message Vayu-28M... (Enter to send, Shift+Enter for newline)"
+            required
+          ></textarea>
+          <button type="submit" id="send-btn" class="send-btn">Send</button>
+        </form>
+      </div>
+    </main>
+
+    <aside class="scroller" aria-label="Edge AI Telemetry and Controls">
+      <section class="panel">
+        <h2>Live Edge Telemetry</h2>
+        <div class="stat-grid">
+          <div class="stat"><span class="stat-label">Parameters</span><span class="stat-val" id="stat-params">27.80M</span></div>
+          <div class="stat"><span class="stat-label">Weights on Disk</span><span class="stat-val" id="stat-disk">-- MB</span></div>
+          <div class="stat"><span class="stat-label">Decode Speed</span><span class="stat-val" id="stat-tps">-- tok/s</span></div>
+          <div class="stat"><span class="stat-label">TTFT / RAM</span><span class="stat-val" id="stat-ram">--</span></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Training Loss Curve</h2>
+        <div class="chart-box">
+          <svg id="loss-chart" viewBox="0 0 310 130" width="100%" role="img" aria-label="Pretraining and SFT training loss curve">
+            <text x="155" y="68" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.6">Run training to populate loss curve</text>
+          </svg>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Sampling Controls</h2>
+        <div class="control-row">
+          <label class="control-label" for="temp-range"><span>Temperature</span><span id="temp-val">0.70</span></label>
+          <input id="temp-range" type="range" min="0" max="1.3" step="0.05" value="0.7">
+        </div>
+        <div class="control-row">
+          <label class="control-label" for="top-p-range"><span>Top-P</span><span id="top-p-val">0.90</span></label>
+          <input id="top-p-range" type="range" min="0.2" max="1.0" step="0.05" value="0.9">
+        </div>
+        <div class="control-row">
+          <label class="control-label" for="max-tok-range"><span>Max Tokens</span><span id="max-tok-val">160</span></label>
+          <input id="max-tok-range" type="range" min="32" max="320" step="16" value="160">
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>8K BPE Token Inspector</h2>
+        <label for="tok-input" class="visually-hidden">Text to tokenize</label>
+        <input id="tok-input" type="text" value="Edge AI runs locally on Vayu-28M" style="width:100%;padding:0.4rem 0.55rem;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.82rem;">
+        <div id="tok-chips" class="token-chips"></div>
+      </section>
+    </aside>
+  </div>
+
+  <div id="live-status" class="visually-hidden" aria-live="polite"></div>
+
+  <script>
+    const form = document.getElementById("chat-form");
+    const input = document.getElementById("chat-input");
+    const sendBtn = document.getElementById("send-btn");
+    const messagesEl = document.getElementById("messages");
+    const emptyState = document.getElementById("empty-state");
+    const liveStatus = document.getElementById("live-status");
+    const btnBf16 = document.getElementById("btn-bf16");
+    const btnInt4 = document.getElementById("btn-int4");
+    const clearBtn = document.getElementById("clear-btn");
+
+    const tempRange = document.getElementById("temp-range");
+    const topPRange = document.getElementById("top-p-range");
+    const maxTokRange = document.getElementById("max-tok-range");
+    const tokInput = document.getElementById("tok-input");
+
+    let history = [];
+    let isGenerating = false;
+
+    tempRange.addEventListener("input", () => {
+      document.getElementById("temp-val").textContent = Number(tempRange.value).toFixed(2);
+    });
+    topPRange.addEventListener("input", () => {
+      document.getElementById("top-p-val").textContent = Number(topPRange.value).toFixed(2);
+    });
+    maxTokRange.addEventListener("input", () => {
+      document.getElementById("max-tok-val").textContent = maxTokRange.value;
+    });
+
+    // IME-safe Enter-to-submit (handles Safari keyCode 229 & standard isComposing)
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        if (event.isComposing || event.keyCode === 229) return;
+        form.requestSubmit();
+      }
+    });
+
+    function appendMessage(role, text, metaText = "") {
+      if (emptyState) emptyState.hidden = true;
+      const wrapper = document.createElement("article");
+      wrapper.className = `msg ${role}`;
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.textContent = metaText || (role === "user" ? "You" : "Vayu-28M");
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+      bubble.textContent = text;
+
+      wrapper.append(meta, bubble);
+      messagesEl.appendChild(wrapper);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return { wrapper, meta, bubble };
+    }
+
+    async function sendMessage(text) {
+      if (!text.trim() || isGenerating) return;
+      isGenerating = true;
+      sendBtn.disabled = true;
+
+      history.push({ role: "user", content: text.trim() });
+      appendMessage("user", text.trim(), "You");
+      input.value = "";
+
+      const assistantMsg = appendMessage("assistant", "", "Vayu-28M · streaming...");
+      let fullReply = "";
+
+      try {
+        const resp = await fetch("/api/chat/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: history.slice(-6),
+            temperature: Number(tempRange.value),
+            top_p: Number(topPRange.value),
+            max_tokens: Number(maxTokRange.value),
+          }),
+        });
+
+        if (!resp.ok) {
+          throw new Error(await resp.text());
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n\n");
+          buffer = lines.pop() || "";
+
+          for (const block of lines) {
+            if (!block.startsWith("data: ")) continue;
+            const data = JSON.parse(block.slice(6));
+            if (data.text) {
+              fullReply += data.text;
+              assistantMsg.bubble.textContent = fullReply;
+              messagesEl.scrollTop = messagesEl.scrollHeight;
+            }
+            if (data.tokens_generated > 0) {
+              document.getElementById("stat-tps").textContent = `${data.tokens_per_sec} tok/s`;
+              document.getElementById("stat-ram").textContent = `${data.ttft_ms}ms · ${data.active_memory_mb} MB`;
+              assistantMsg.meta.textContent = `Vayu-28M (${data.precision.toUpperCase()}) · ${data.tokens_per_sec} tok/s · ${data.ttft_ms}ms TTFT`;
+            }
+          }
+        }
+        history.push({ role: "assistant", content: fullReply.trim() });
+        liveStatus.textContent = "Vayu finished responding.";
+      } catch (err) {
+        assistantMsg.bubble.textContent = `Error generating response: ${err.message}`;
+        liveStatus.textContent = "Generation failed.";
+      } finally {
+        isGenerating = false;
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendMessage(input.value);
+    });
+
+    document.querySelectorAll(".prompt-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const prompt = btn.getAttribute("data-prompt");
+        tokInput.value = prompt;
+        refreshTokens();
+        sendMessage(prompt);
+      });
+    });
+
+    clearBtn.addEventListener("click", () => {
+      history = [];
+      messagesEl.querySelectorAll(".msg").forEach((el) => el.remove());
+      if (emptyState) emptyState.hidden = false;
+      input.focus();
+    });
+
+    async function switchPrecision(mode) {
+      const resp = await fetch("/api/switch_precision", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ precision: mode }),
+      });
+      if (!resp.ok) {
+        const err = await resp.json();
+        liveStatus.textContent = err.detail || "Precision switch failed";
+        return;
+      }
+      const data = await resp.json();
+      btnBf16.setAttribute("aria-pressed", String(data.precision === "bf16"));
+      btnInt4.setAttribute("aria-pressed", String(data.precision === "int4"));
+      document.getElementById("stat-disk").textContent = `${data.weights_size_mb} MB`;
+      document.getElementById("stat-ram").textContent = `-- · ${data.active_memory_mb} MB`;
+      liveStatus.textContent = `Switched model to ${data.precision.toUpperCase()}`;
+    }
+
+    btnBf16.addEventListener("click", () => switchPrecision("bf16"));
+    btnInt4.addEventListener("click", () => switchPrecision("int4"));
+
+    async function refreshTokens() {
+      const resp = await fetch("/api/tokenize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: tokInput.value }),
+      });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const box = document.getElementById("tok-chips");
+      box.innerHTML = "";
+      for (const tok of data.tokens.slice(0, 32)) {
+        const span = document.createElement("span");
+        span.className = "tok-chip";
+        const piece = document.createTextNode(tok.piece.replace(/\n/g, "\\n"));
+        const idSpan = document.createElement("span");
+        idSpan.className = "tok-id";
+        idSpan.textContent = `#${tok.id}`;
+        span.append(piece, idSpan);
+        box.appendChild(span);
+      }
+    }
+
+    tokInput.addEventListener("input", refreshTokens);
+
+    function renderLossChart(pretrainLog, sftLog) {
+      const pt = pretrainLog.filter((r) => r.stage === "pretrain" && typeof r.train_loss === "number");
+      const sft = sftLog.filter((r) => r.stage === "sft" && typeof r.train_loss === "number");
+      if (pt.length === 0 && sft.length === 0) return;
+
+      const svg = document.getElementById("loss-chart");
+      const pts = [
+        ...pt.map((r, i) => ({ x: i, y: r.train_loss, stage: "pt" })),
+        ...sft.map((r, i) => ({ x: pt.length + i, y: r.train_loss, stage: "sft" })),
+      ];
+      const maxX = Math.max(1, pts.length - 1);
+      const ys = pts.map((p) => p.y);
+      const minY = Math.max(0, Math.floor(Math.min(...ys) * 10) / 10 - 0.3);
+      const maxY = Math.ceil(Math.max(...ys) * 10) / 10 + 0.2;
+
+      const mapX = (x) => 28 + (x / maxX) * 272;
+      const mapY = (y) => 108 - ((y - minY) / Math.max(0.1, maxY - minY)) * 92;
+
+      const ptPath = pts
+        .filter((p) => p.stage === "pt")
+        .map((p, i) => `${i === 0 ? "M" : "L"}${mapX(p.x).toFixed(1)},${mapY(p.y).toFixed(1)}`)
+        .join(" ");
+      const sftPath = pts
+        .filter((p) => p.stage === "sft")
+        .map((p, i) => `${i === 0 ? "M" : "L"}${mapX(p.x).toFixed(1)},${mapY(p.y).toFixed(1)}`)
+        .join(" ");
+
+      svg.innerHTML = `
+        <line x1="28" y1="16" x2="28" y2="108" stroke="currentColor" opacity="0.2" />
+        <line x1="28" y1="108" x2="300" y2="108" stroke="currentColor" opacity="0.2" />
+        <text x="24" y="20" text-anchor="end" fill="currentColor" font-size="9" opacity="0.65">${maxY.toFixed(1)}</text>
+        <text x="24" y="108" text-anchor="end" fill="currentColor" font-size="9" opacity="0.65">${minY.toFixed(1)}</text>
+        ${ptPath ? `<path d="${ptPath}" fill="none" stroke="var(--brand)" stroke-width="2" />` : ""}
+        ${sftPath ? `<path d="${sftPath}" fill="none" stroke="var(--accent-2)" stroke-width="2" />` : ""}
+        <text x="34" y="124" fill="var(--brand)" font-size="9" font-weight="600">Pretrain</text>
+        <text x="90" y="124" fill="var(--accent-2)" font-size="9" font-weight="600">Chat SFT</text>
+      `;
+    }
+
+    async function loadMetrics() {
+      const resp = await fetch("/api/metrics");
+      if (!resp.ok) return;
+      const m = await resp.json();
+      document.getElementById("stat-params").textContent = `${(m.parameters / 1e6).toFixed(2)}M`;
+      document.getElementById("stat-disk").textContent = m.weights_size_mb ? `${m.weights_size_mb} MB` : "untrained";
+      btnInt4.disabled = !m.int4_available;
+      btnBf16.setAttribute("aria-pressed", String(m.precision === "bf16"));
+      btnInt4.setAttribute("aria-pressed", String(m.precision === "int4"));
+      if (m.benchmark && m.benchmark[m.precision]) {
+        const b = m.benchmark[m.precision];
+        document.getElementById("stat-tps").textContent = `${b.avg_tokens_per_sec} tok/s`;
+        document.getElementById("stat-ram").textContent = `${b.avg_ttft_ms}ms · ${b.active_memory_mb} MB`;
+      }
+      renderLossChart(m.pretrain_log || [], m.sft_log || []);
+      if (m.loaded) refreshTokens();
+    }
+
+    loadMetrics();
+  </script>
+</body>
+</html>

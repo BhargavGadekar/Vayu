@@ -1,0 +1,75 @@
+{
+  "model_name": "Vayu-28M",
+  "parameters": 27795968,
+  "compression_ratio": 3.55,
+  "bf16": {
+    "avg_tokens_per_sec": 722.2,
+    "avg_ttft_ms": 2.77,
+    "active_memory_mb": 53.02,
+    "peak_memory_mb": 697.06,
+    "sft_val_loss": 2.8954,
+    "pretrain_val_ppl": 46.25,
+    "samples": [
+      {
+        "prompt": "Explain how edge AI works on a laptop.",
+        "response": "To find out how many wind energy is, I'd use the following Python code:\n\n```python\ndef gut_cop(input_copy):\n    return fib_copy(input_pop))\n```\n\nThis code uses a loop to convert the vehicle into a string, which is a string containing the wind and wind. The `isinstance` function checks if the number of winds is",
+        "tokens_generated": 96,
+        "ttft_ms": 6.05,
+        "tokens_per_sec": 623.2,
+        "elapsed_s": 0.154
+      },
+      {
+        "prompt": "Who are you?",
+        "response": "I am Vayu, a small on-sized smartphone that can be very efficient and a good idea to always take it home. It's also a great way to get started. We're going to be a bit of a good job, but I'm still feeling like you're getting into it.\n\nI have a lot of fun, but I'm glad you could make a new friend in the small house. What brings you to our kitchen? Are",
+        "tokens_generated": 96,
+        "ttft_ms": 1.03,
+        "tokens_per_sec": 763.4,
+        "elapsed_s": 0.126
+      },
+      {
+        "prompt": "Write two short tips for saving battery on mobile devices.",
+        "response": "To plan a process, start by defining your device's website or website. What are your favorite features and needs? Consider the importance of creating a marketing strategy that is both easy to pack and allow you to complete a new design with an up-to-date mobile app.\n\nNext, develop a business plan for the development and development of your website. This includes starting with a company-based AI assistant, offering high-quality content and a customized product that",
+        "tokens_generated": 96,
+        "ttft_ms": 1.24,
+        "tokens_per_sec": 780.1,
+        "elapsed_s": 0.123
+      }
+    ],
+    "disk_size_mb": 53.02
+  },
+  "int4": {
+    "avg_tokens_per_sec": 1061.9,
+    "avg_ttft_ms": 2.04,
+    "active_memory_mb": 15.39,
+    "peak_memory_mb": 660.56,
+    "sft_val_loss": 2.9084,
+    "pretrain_val_ppl": 46.95,
+    "samples": [
+      {
+        "prompt": "Explain how edge AI works on a laptop.",
+        "response": "A quadrant is a tiny step in the pumpkin. It's a tiny process, and it's a small amount of space to buy. It's a tiny process that can help people find the right point to buy. To keep the seat, you need to find the perfect distance from the current pumpkin.\n\nA good idea is to consider the area of the cab in a bar chart, where you want to see a few",
+        "tokens_generated": 96,
+        "ttft_ms": 3.91,
+        "tokens_per_sec": 1011.5,
+        "elapsed_s": 0.095
+      },
+      {
+        "prompt": "Who are you?",
+        "response": "I am Vayu, a compact 28-million parameter named ThePhone River. It's a classic example of a long-millioned algorithm.",
+        "tokens_generated": 39,
+        "ttft_ms": 1.04,
+        "tokens_per_sec": 1073.4,
+        "elapsed_s": 0.036
+      },
+      {
+        "prompt": "Write two short tips for saving battery on mobile devices.",
+        "response": "1. Cooling battery: Use a battery to climb out of the device, but for a few minutes, so your battery is cool.\n2. Remove the battery from the battery and keep it on the top.\n3. Use a wireless wind to reach the top of the battery.\n4. If you need to add a glass of plastic, try adding some water and sugar in the amount of water.\n5.",
+        "tokens_generated": 96,
+        "ttft_ms": 1.16,
+        "tokens_per_sec": 1100.9,
+        "elapsed_s": 0.087
+      }
+    ],
+    "disk_size_mb": 14.94
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "model_name": "Vayu-28M",
+  "architecture": {
+    "vocab_size": 8192,
+    "d_model": 512,
+    "n_layers": 8,
+    "n_heads": 8,
+    "n_kv_heads": 4,
+    "d_ff": 1408,
+    "max_seq_len": 512,
+    "rope_theta": 10000.0,
+    "norm_eps": 1e-5,
+    "tie_word_embeddings": true
+  },
+  "special_tokens": {
+    "pad": "<|pad|>",
+    "eos": "<|endoftext|>",
+    "im_start": "<|im_start|>",
+    "im_end": "<|im_end|>"
+  },
+  "data": {
+    "tokenizer_sample_docs": 25000,
+    "pretrain_target_tokens": 35000000,
+    "val_tokens": 500000,
+    "cosmopedia_ratio": 0.65,
+    "tinystories_ratio": 0.35,
+    "sft_max_examples": 25000
+  },
+  "pretrain": {
+    "dtype": "bfloat16",
+    "batch_size": 16,
+    "seq_len": 512,
+    "learning_rate": 5e-4,
+    "min_lr": 5e-5,
+    "warmup_steps": 150,
+    "weight_decay": 0.1,
+    "grad_clip": 1.0,
+    "target_minutes": 16.5,
+    "max_steps": 4500,
+    "eval_interval": 150,
+    "save_interval": 300
+  },
+  "sft": {
+    "dtype": "bfloat16",
+    "batch_size": 16,
+    "seq_len": 512,
+    "learning_rate": 1.5e-4,
+    "min_lr": 1.5e-5,
+    "warmup_steps": 60,
+    "weight_decay": 0.05,
+    "grad_clip": 1.0,
+    "target_minutes": 6.5,
+    "max_steps": 1800,
+    "eval_interval": 100,
+    "save_interval": 300
+  },
+  "quantize": {
+    "bits": 4,
+    "group_size": 64
+  }
+}

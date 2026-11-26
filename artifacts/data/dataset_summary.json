@@ -1,0 +1,6 @@
+{
+  "train_tokens": 35000000,
+  "val_tokens": 500000,
+  "sft_train_examples": 24125,
+  "sft_val_examples": 1000
+}
